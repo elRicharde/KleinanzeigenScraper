@@ -168,6 +168,7 @@ Ein Array von Suchen, die überwacht werden sollen.
 | `name`      | string  | ja      | —        | Beschreibender Name der Suche                     |
 | `url`       | string  | ja      | —        | URL der ersten Ergebnisseite auf kleinanzeigen.de |
 | `recursive` | boolean | nein    | `true`   | Alle Ergebnisseiten (Pagination) durchsuchen      |
+| `filter`    | object  | nein    | -        | Eigener Filter für diese Suche, siehe [Filter pro Suche](#filter-pro-suche) |
 
 **Beispiel:**
 
@@ -237,6 +238,31 @@ Die Patterns verwenden Python-Regex-Syntax. `(?i)` aktiviert Groß-/Kleinschreib
 
 ```json
 "require_location_patterns": ["^(01097|01099|01109|01127|01129)\\b"]
+```
+
+#### Filter pro Suche
+
+Jede Suche kann einen eigenen `filter` haben. Er **überschreibt nur die Felder, die dort angegeben sind**, alle anderen kommen aus dem globalen `filter`. Listen werden dabei ersetzt, nicht ergänzt. Alle Suchen einer Datei teilen sich weiterhin einen Datenspeicher: Findet eine zweite Suche dieselbe Anzeige, wird sie nicht doppelt gemeldet.
+
+Beispiel: Die Versandsuche verlangt eine bestimmte Grafikkarte, die Umkreissuche hebt diese Pflicht auf und zeigt alle PCs, die Ausschlussmuster gelten für beide.
+
+```json
+"filter": {
+  "exclude_patterns": ["(?i)\\b(defekt|bastler)\\b"],
+  "require_all_patterns": ["(?i)rtx\\s?(4070|5070)"],
+  "fetch_full_description": true
+},
+"searches": [
+  {
+    "name": "Versand RTX 4070",
+    "url": "https://www.kleinanzeigen.de/s-pcs/rtx-4070/k0c228+pcs.versand_s:ja"
+  },
+  {
+    "name": "Umkreis Dresden",
+    "url": "https://www.kleinanzeigen.de/s-pcs/dresden/preis:800:1450/c228l3820r50",
+    "filter": { "require_all_patterns": [] }
+  }
+]
 ```
 
 ### Benachrichtigungen (`notifications`)

@@ -231,7 +231,7 @@ async def run(
                     get_filtered_search_result(
                         browser,
                         search,
-                        config.filter,
+                        search.get_effective_filter(config.filter),
                         data_store=data_store,
                         semaphore=semaphore,
                         detail_page_state=detail_page_state,

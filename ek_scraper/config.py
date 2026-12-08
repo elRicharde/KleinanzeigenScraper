@@ -6,14 +6,6 @@ import pydantic
 NTFY_SH_PRIORITIES = ty.Literal[5, 4, 3, 2, 1]
 
 
-class SearchConfig(pydantic.BaseModel):
-    """Configuration of a search"""
-
-    name: str
-    url: str
-    recursive: bool = True
-
-
 class FilterConfig(pydantic.BaseModel):
     """Configuration of filters"""
 
@@ -34,6 +26,26 @@ class FilterConfig(pydantic.BaseModel):
         :return: List of patterns as strings
         """
         return [p.pattern for p in patterns]
+
+
+class SearchConfig(pydantic.BaseModel):
+    """Configuration of a search"""
+
+    name: str
+    url: str
+    recursive: bool = True
+    filter: FilterConfig | None = None
+
+    def get_effective_filter(self, global_filter: FilterConfig) -> FilterConfig:
+        """Return the filter for this search: the global filter, overridden by the fields set in the search filter
+
+        :param global_filter: Filter configuration of the whole config file
+        :return: Filter configuration to use for this search
+        """
+        if self.filter is None:
+            return global_filter
+        overrides = {field: getattr(self.filter, field) for field in self.filter.model_fields_set}
+        return global_filter.model_copy(update=overrides)
 
 
 class NtfyShConfig(pydantic.BaseModel):
