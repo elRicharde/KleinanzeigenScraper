@@ -2,7 +2,7 @@ FROM python:3.11-slim
 
 # System dependencies: cron + Playwright browser deps
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends cron util-linux && \
+    apt-get install -y --no-install-recommends cron util-linux libatomic1 && \
     rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
