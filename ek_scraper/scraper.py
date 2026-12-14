@@ -194,7 +194,9 @@ async def get_ad_items_from_soup(soup: bs4.BeautifulSoup, url: str) -> ty.AsyncG
     """Get all ad items in a list of BeautifulSoup objects"""
     _logger.debug("Find all ad items in '%s'", url)
     top_ad_ids = get_top_ad_ids(soup)
-    bs_ad_items = soup.select("article[data-adid]")
+    # Bei wenigen Treffern hängt Kleinanzeigen "Weitere Ergebnisse in anderen Orten" an
+    # (ul#srchrslt-adtable-altads). Die liegen außerhalb von Umkreis und Filter der Suche.
+    bs_ad_items = soup.select("article[data-adid]:not(#srchrslt-adtable-altads article)")
     num_parsed = 0
     for bs_ad_item in bs_ad_items:
         try:
